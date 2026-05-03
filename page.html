@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KampusNote — Catatan Mahasiswa</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Auth Screen -->
+<div id="auth-screen" class="auth-container">
+  <div class="auth-logo">
+    <h1>KampusNote</h1>
+    <p>Aplikasi catatan untuk mahasiswa Primakara</p>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Masuk</button>
+      <button class="auth-tab" onclick="switchTab('register')">Daftar</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+      <div id="login-alert" class="alert hidden"></div>
+      <div class="form-group">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" placeholder="nama@kampus.ac.id" required />
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+      <div id="register-alert" class="alert hidden"></div>
+      <div class="form-group">
+        <label for="reg-name">Nama Lengkap</label>
+        <input type="text" id="reg-name" placeholder="Nama Anda" required />
+      </div>
+      <div class="form-group">
+        <label for="reg-email">Email</label>
+        <input type="email" id="reg-email" placeholder="nama@kampus.ac.id" required />
+      </div>
+      <div class="form-group">
+        <label for="reg-password">Password</label>
+        <input type="password" id="reg-password" placeholder="Min. 8 karakter" minlength="8" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Daftar Sekarang</button>
+    </form>
+  </div>
+</div>
+
+<!-- App Screen -->
+<div id="app-screen" class="app-container">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="navbar-brand">KampusNote</span>
+    <div class="navbar-nav">
+      <button class="nav-link active" onclick="showPage('dashboard')">Catatan</button>
+      <button class="nav-link" onclick="showPage('profile')">Profil</button>
+      <span class="navbar-user" id="navbar-user"></span>
+      <button class="btn btn-ghost btn-sm" onclick="handleLogout()">Keluar</button>
+    </div>
+  </nav>
+
+  <div class="main-content">
+
+    <!-- Dashboard Page -->
+    <div id="page-dashboard" class="page visible">
+      <div class="page-header">
+        <h2 class="page-title">Catatan Saya</h2>
+        <button class="btn btn-primary" onclick="showPage('editor', null)">+ Catatan Baru</button>
+      </div>
+      <div id="alert-dashboard" class="alert hidden"></div>
+      <div id="notes-container">
+        <div class="loading">Memuat catatan...</div>
+      </div>
+    </div>
+
+    <!-- Editor Page -->
+    <div id="page-editor" class="page">
+      <div class="page-header">
+        <h2 class="page-title" id="editor-title">Catatan Baru</h2>
+        <button class="btn btn-ghost" onclick="showPage('dashboard')">← Kembali</button>
+      </div>
+
+      <div class="editor-card">
+        <div id="editor-alert" class="alert hidden"></div>
+        <form id="note-form" onsubmit="handleSaveNote(event)">
+          <div class="form-group">
+            <label for="note-title">Judul Catatan</label>
+            <input type="text" id="note-title" placeholder="Judul catatan..." required />
+          </div>
+          <div class="editor-row">
+            <div class="form-group">
+              <label for="note-category">Kategori</label>
+              <select id="note-category">
+                <option value="">-- Pilih Kategori --</option>
+                <option value="Basis Data">Basis Data</option>
+                <option value="Pemrograman Web">Pemrograman Web</option>
+                <option value="RPL">RPL</option>
+                <option value="Machine Learning">Machine Learning</option>
+                <option value="Pribadi">Pribadi</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="note-date">Tanggal Catatan</label>
+              <input type="date" id="note-date" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="note-content">Isi Catatan</label>
+            <textarea id="note-content" placeholder="Tulis catatan Anda di sini..."></textarea>
+          </div>
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="note-public" style="width:auto;" />
+              Jadikan catatan ini publik
+            </label>
+          </div>
+          <div class="editor-actions">
+            <button type="submit" class="btn btn-primary" id="save-btn">Simpan Catatan</button>
+            <button type="button" class="btn btn-ghost" id="share-btn" onclick="openShareModal()" style="display:none;">Bagikan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Profile Page -->
+    <div id="page-profile" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Profil Saya</h2>
+      </div>
+
+      <div class="profile-card">
+        <div id="profile-alert" class="alert hidden"></div>
+        <form id="profile-form" onsubmit="handleSaveProfile(event)">
+          <div class="form-group">
+            <label for="profile-name">Nama Lengkap</label>
+            <input type="text" id="profile-name" placeholder="Nama Anda" required />
+          </div>
+          <div class="form-group">
+            <label for="profile-email">Email</label>
+            <input type="email" id="profile-email" placeholder="nama@kampus.ac.id" required />
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <input type="text" id="profile-role" disabled style="background:#f5f7fa;" />
+          </div>
+          <div class="form-group">
+            <label>Bergabung Sejak</label>
+            <input type="text" id="profile-created" disabled style="background:#f5f7fa;" />
+          </div>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Page (hidden/undocumented) -->
+    <div id="page-admin" class="page">
+      <div class="page-header">
+        <h2 class="page-title">Admin Panel</h2>
+        <button class="btn btn-ghost" onclick="showPage('dashboard')">← Kembali</button>
+      </div>
+
+      <div id="admin-alert" class="alert hidden"></div>
+
+      <div id="stats-grid" class="stats-grid"></div>
+
+      <h3 style="margin-bottom:14px;font-size:1rem;">Daftar Pengguna</h3>
+      <div style="overflow-x:auto;">
+        <table class="users-table" id="users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Dibuat</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app-screen -->
+
+<!-- Share Modal -->
+<div id="share-modal" class="modal-overlay">
+  <div class="modal">
+    <h3 class="modal-title">Bagikan Catatan</h3>
+    <div id="share-alert" class="alert hidden"></div>
+    <div class="form-group">
+      <label for="share-email">Email Penerima</label>
+      <input type="email" id="share-email" placeholder="nama@kampus.ac.id" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeShareModal()">Batal</button>
+      <button class="btn btn-primary" onclick="handleShare()">Bagikan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div id="delete-modal" class="modal-overlay">
+  <div class="modal">
+    <h3 class="modal-title">Hapus Catatan?</h3>
+    <p style="color:var(--text-muted);margin-bottom:20px;font-size:.9rem;">Catatan yang dihapus tidak dapat dikembalikan.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeDeleteModal()">Batal</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
